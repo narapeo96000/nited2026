@@ -26,7 +26,8 @@
 - ระบบโรงเรียนเอกชน: `nitedopec2026` — แบบนิเทศเต็มรูปแบบเดิมและแบบนิเทศทั่วไประดับพื้นที่
 - ระบบปอเนาะ: `nitedpondok2026` — เชื่อมจาก Portal แล้ว
 - ระบบตาดีกา/ศอม.: `nitedtadika2026` — เชื่อมจาก Portal แล้ว
-- ระบบโรงเรียนรัฐบาลประถมศึกษา, ตชด., มัธยมศึกษา และเทศบาล — มีการ์ดใน Portal แล้ว และรอเชื่อม URL/API ของระบบต้นทาง
+- ระบบโรงเรียนรัฐบาลมัธยมศึกษา: `nited-sesaonara` ([สพม.นราธิวาส](https://nited-sesaonara.narapeo96000.workers.dev/)) — เชื่อมทางเข้าจาก Portal แล้ว ใช้ชีตและบัญชีผู้ใช้แยก ยังไม่มี API สถิติสาธารณะ
+- ระบบโรงเรียนรัฐบาลประถมศึกษา, ตชด. และเทศบาล — มีการ์ดใน Portal แล้ว และรอเชื่อม URL/API ของระบบต้นทาง
 
 ## 2. สถาปัตยกรรมระบบ
 
@@ -79,11 +80,19 @@ Portal เป็น static GitHub Pages ที่รวมทางเข้า�
   key: 'private',
   title: 'นิเทศโรงเรียนเอกชนในระบบ',
   href: 'https://...',
-  ready: true
+  ready: true,
+  // ใส่เมื่อระบบต้นทางมี action สถิติสาธารณะเท่านั้น
+  stats: {
+    url: 'https://script.google.com/macros/s/.../exec',
+    action: 'getStatsPublic',
+    map: d => ({ institutions: d.totalSchools, staff: d.staff, students: d.students, evaluations: d.totalEval })
+  }
 }
 ```
 
-เมื่อระบบรัฐบาล/ตชด./เทศบาลพร้อมใช้งาน ให้เพิ่ม URL จริงและตั้ง `ready: true` หลังตรวจสิทธิ์, flow login, API และเจ้าของข้อมูลเรียบร้อยแล้ว ห้ามใส่ URL สมมติหรือ redirect ไปยังระบบอื่น
+`map` แปลงผลลัพธ์ของแต่ละระบบเป็นรูปแบบกลาง 4 ค่า ค่าที่ไม่มีให้ละไว้ (Portal จะแสดง `—`) ถ้าระบบต้นทางล่ม Portal ใช้ค่าล่าสุดที่เคยโหลดได้ในเครื่องผู้ใช้พร้อมระบุเวลา และยอดรวมจะบอกจำนวนระบบที่ส่งข้อมูล ทดสอบด้วย `node tests/portal_test.cjs`
+
+เมื่อระบบประถมศึกษา/ตชด./เทศบาลพร้อมใช้งาน ให้เพิ่ม URL จริงและตั้ง `ready: true` หลังตรวจสิทธิ์, flow login, API และเจ้าของข้อมูลเรียบร้อยแล้ว ห้ามใส่ URL สมมติหรือ redirect ไปยังระบบอื่น
 
 ## 4. โครงสร้างไฟล์สำคัญ
 
@@ -329,7 +338,7 @@ node tests/upload_test.js
 ### Platform roadmap
 
 - แยก domain/module ของทั้ง 7 กลุ่มให้ชัดเจน โดย Portal เป็นชั้นรวมทางเข้า ไม่เป็นเจ้าของข้อมูลแทนระบบต้นทาง
-- เชื่อม URL/API ของโรงเรียนรัฐบาลประถมศึกษา, ตชด., มัธยมศึกษา และเทศบาลตามลำดับ
+- เชื่อม URL/API ของโรงเรียนรัฐบาลประถมศึกษา, ตชด. และเทศบาลตามลำดับ และเพิ่ม API สถิติสาธารณะ (เฉพาะยอดรวม) ให้ระบบมัธยมศึกษา
 - ทำ shared schema สำหรับ school identity, user, inspection cycle, attachment และ audit log
 - กำหนด data contract กลางสำหรับสถิติที่ Portal อ่านได้ เช่น `totalSchools`, `totalEval`, `staff`, `students`, `updatedAt`
 - เพิ่ม migration/version ของ schema แทนการเปลี่ยน header แบบเงียบ ๆ
