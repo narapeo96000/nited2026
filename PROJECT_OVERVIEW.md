@@ -236,16 +236,21 @@ Apps Script ใช้ Spreadsheet ID ที่กำหนดใน `apps-script
 ```json
 {
   "action": "ชื่อ action",
-  "payload": {}
+  "payload": {},
+  "token": "sessionToken ที่ได้จาก login"
 }
 ```
+
+ทุก action ต้องส่ง `token` ยกเว้น action สาธารณะ: `login`, `register`, สถิติ และทำเนียบสถานศึกษา สิทธิ์ของแต่ละ action กำหนดที่ `apiRoutes_()` ใน `apps-script/รหัส.js` และตรวจใน `apps-script/auth.js` ซึ่งต้องเหมือนกันทั้งสามระบบ เมื่อได้ `code: AUTH_REQUIRED` หน้าเว็บจะถามรหัสผ่านแล้วส่งคำขอเดิมซ้ำ
+
+ชื่อผู้บันทึกมาจาก session เสมอ ค่า `supervisor`, `admin` และ `username` ที่หน้าเว็บส่งมาไม่มีผลต่อสิทธิ์ ขั้นตอนนำขึ้นใช้งานอยู่ใน [SECURITY_DEPLOY.md](SECURITY_DEPLOY.md)
 
 | Action | ใช้ทำอะไร | payload หลัก |
 |---|---|---|
 | `login` | เข้าสู่ระบบ | `username`, `password` |
 | `register` | สมัครผู้ใช้ | `username`, `password`, `fname`, `tel` |
-| `getUsers` | รายชื่อผู้ใช้สำหรับ admin | `username` |
-| `setUserStatus` | เปิด/ระงับผู้ใช้ | `admin`, `username`, `status` |
+| `getUsers` | รายชื่อผู้ใช้สำหรับ admin | - |
+| `setUserStatus` | เปิด/ระงับผู้ใช้ (ผู้ดูแล) | `username`, `status` |
 | `getSchoolList` / `getSchoolListPublic` | รายชื่อโรงเรียน | - |
 | `getStatsSchool` / `getStatsPublic` | สถิติระบบ | - |
 | `getSchoolData` | รายละเอียดโรงเรียน | school ID หรือ `{id}` |
@@ -257,8 +262,8 @@ Apps Script ใช้ Spreadsheet ID ที่กำหนดใน `apps-script
 | `saveSchoolPin` | บันทึกพิกัด | `id`, `coords` |
 | `getUploads` | รายการไฟล์ | `schoolId` |
 | `uploadFile` | อัปโหลดไฟล์ | `schoolId`, `filename`, `mime`, `data64` |
-| `deleteUpload` | ลบไฟล์ | `id`, `username`, `schoolId` |
-| `deleteSchoolEvaluation` | ลบผลเต็มรูปแบบ | `row`, `admin` |
+| `deleteUpload` | ลบไฟล์ (ผู้อัปโหลดหรือผู้ดูแล) | `id`, `schoolId` |
+| `deleteSchoolEvaluation` | ลบผลเต็มรูปแบบ (ผู้ดูแล) | `row`, `id` |
 | `chat` | ผู้ช่วย AI นิเทศก์ | ข้อความผู้ใช้ |
 
 Frontend `post()` มี SweetAlert สถานะกำลังทำงานและ retry แบบ exponential backoff สูงสุด 3 ครั้ง
@@ -310,9 +315,9 @@ node tests/upload_test.js
 
 ### ความปลอดภัย
 
-- `USERS.Password` ปัจจุบันเปรียบเทียบเป็น plain text และมี default admin ใน `ensureUsersSheet()` หากระบบจะใช้งานจริงในวงกว้างควรย้ายไป hash/password provider และบังคับเปลี่ยน default credential
-- ควรเพิ่ม session/token หรือการตรวจสิทธิ์ฝั่ง backend ให้ละเอียดขึ้น ไม่พึ่งเพียง username ที่ส่งจาก frontend
-- ควรจำกัด CORS/ผู้เรียก API และตรวจสิทธิ์ทุก action โดยเฉพาะ upload/delete/history
+- session token, การตรวจสิทธิ์รายการ action และ hash รหัสผ่าน อยู่ใน branch `claude/api-security-auth` ของทั้งสามระบบ มีผลเมื่อ deploy ตาม [SECURITY_DEPLOY.md](SECURITY_DEPLOY.md)
+- ห้ามใช้ `HtmlService` ใน `doGet()` ของระบบที่เป็น API และห้ามรับ token หรือรหัสผ่านผ่าน URL
+- ชีตกลางและโฟลเดอร์หลักฐานต้องไม่แชร์แบบ "ทุกคนที่มีลิงก์"
 - Gemini key ต้องอยู่ใน Script Properties เท่านั้น ห้ามใส่ใน frontend หรือ commit ลง Git
 
 ### ความถูกต้องของข้อมูล
