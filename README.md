@@ -18,4 +18,6 @@ Portal นี้รวบรวมทางเข้าสู่ระบบน�
 
 เว็บไซต์เป็น static GitHub Pages โดยไฟล์หลักคือ `index.html` และมีการเรียกสถิติจาก Apps Script endpoints ของระบบที่เชื่อมต่อแล้ว
 
+เอกสารส่งต่องานสำหรับนักพัฒนา: [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md)
+
 เมื่อเพิ่มระบบใหม่ ให้แก้ `PORTAL_SYSTEMS` ใน `index.html` โดยกำหนด `key`, `title`, `description`, `color`, `href` และ `ready` จากนั้นตรวจ responsive layout และอัปเดตลิงก์ deployment
