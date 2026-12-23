@@ -22,7 +22,7 @@
     .hero-tag { display:inline-block; margin-top:16px; padding:7px 18px 6px; border-radius:999px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); color:#fef9c3; font-size:.95rem; font-weight:600; letter-spacing:.3px; }
     @media (max-width: 760px) { .hero-tag { font-size:.85rem; } }
     .wrap { max-width: 1080px; margin: -36px auto 40px; padding: 0 16px; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
     .stat {
       background:#fff; border-radius:16px; padding:18px 16px; text-align:center;
       box-shadow: 0 8px 24px rgba(15,23,42,.08); border-top:4px solid var(--c, #0f766e);
@@ -45,6 +45,12 @@
     .card .tt { font-size:1.1rem; font-weight:700; }
     .card .ds { font-size:.9rem; color:#6b7280; flex:1; }
     .card .go { font-size:.9rem; font-weight:600; color:var(--c); }
+    .card-soon { opacity:.88; border-style:dashed; cursor:not-allowed; }
+    .card-soon .go { color:#9a3412; }
+    .card-soon:hover { transform:none!important; box-shadow:0 8px 24px rgba(15,23,42,.07)!important; }
+    .system-badge { align-self:flex-start; font-size:.76rem; padding:3px 10px; border-radius:999px; font-weight:600; background:#ecfdf5; color:#047857; }
+    .system-badge.soon { background:#fff7ed; color:#c2410c; }
+    .portal-note { margin:18px 0 0; padding:12px 14px; border-left:4px solid #0f766e; border-radius:10px; background:#f0fdfa; color:#115e59; font-size:.9rem; line-height:1.6; }
     .soonsmall { font-size:.82rem; color:#b45309; background:#fff7ed; border:1px solid #fdba74; border-radius:999px; padding:2px 10px; display:inline-block; width:fit-content; }
     .meta { margin-top:20px; font-size:.88rem; color:#6b7280; background:#fff; border-radius:16px; padding:16px 18px; box-shadow:0 8px 24px rgba(15,23,42,.05); line-height:1.7; }
     .meta b { color:#111827; }
@@ -56,7 +62,7 @@
       .hero h1 { font-size:1.5rem; }
       .hero p { font-size:.96rem; }
       .wrap { margin-top: 18px; }
-      .stats { grid-template-columns: 1fr; gap: 12px; margin-top: 8px; }
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
       .sysgrid { grid-template-columns: 1fr; gap: 12px; }
       .card { padding: 18px; }
     }
@@ -65,40 +71,23 @@
 <body>
   <div class="hero">
     <div class="badge">สำนักงานศึกษาธิการจังหวัดนราธิวาส</div>
-    <h1>ระบบนิเทศออนไลน์ จังหวัดนราธิวาส</h1>
-    <p>การนิเทศเพื่อยกระดับคุณภาพสถานศึกษา ปอเนาะ/ตาดีกา/โรงเรียนเอกชน จ.นราธิวาส</p>
+    <h1>ศูนย์กลางระบบนิเทศออนไลน์ จังหวัดนราธิวาส</h1>
+    <p>รวบรวมระบบนิเทศ ติดตาม และพัฒนาคุณภาพสถานศึกษาทุกสังกัดในจังหวัดนราธิวาส</p>
     <div class="hero-tag">นิเทศยุคใหม่ เข้าใจ เข้าถึง พัฒนาคุณภาพผู้เรียน</div>
   </div>
 
   <div class="wrap">
     <div class="stats">
-      <div class="stat" style="--c:#0f766e;"><div class="num" id="st_centers">—</div><div class="lbl">จำนวน ปอเนาะ + ตาดีกา</div><div class="sub" id="st_centers_dtl">—</div></div>
-      <div class="stat" style="--c:#059669;"><div class="num" id="st_private">—</div><div class="lbl">จำนวน รร.เอกชน</div><div class="sub" id="st_private_dtl">—</div></div>
-      <div class="stat" style="--c:#d97706;"><div class="num" id="st_evals">—</div><div class="lbl">จำนวน ครั้งที่นิเทศ</div><div class="sub" id="st_evals_dtl">—</div></div>
+      <div class="stat" style="--c:#0f766e;"><div class="num" id="st_systems">7</div><div class="lbl">ระบบนิเทศทั้งหมด</div><div class="sub">เอกชน/รัฐบาล/ปอเนาะ/ตาดีกา</div></div>
+      <div class="stat" style="--c:#059669;"><div class="num" id="st_ready">3</div><div class="lbl">ระบบที่เชื่อมต่อแล้ว</div><div class="sub">พร้อมเข้าสู่ระบบ</div></div>
+      <div class="stat" style="--c:#d97706;"><div class="num" id="st_centers">—</div><div class="lbl">ปอเนาะ + ตาดีกา</div><div class="sub" id="st_centers_dtl">—</div></div>
+      <div class="stat" style="--c:#7c3aed;"><div class="num" id="st_evals">—</div><div class="lbl">จำนวนครั้งที่นิเทศ</div><div class="sub" id="st_evals_dtl">—</div></div>
     </div>
     <div class="stats-foot">อัปเดตล่าสุด: <span id="statsTime">…</span> · <a onclick="loadStats()">↻ โหลดสถิติใหม่</a></div>
 
-    <div class="section-title">เข้าสู่ระบบนิเทศ</div>
-    <div class="sysgrid">
-      <a class="card" href="https://narapeo96000.github.io/nitedpondok2026/" target="_blank" rel="noopener" style="--c:#0f766e;">
-        <span class="ic" style="background:#0f766e;">🕌</span>
-        <span class="tt">นิเทศสถาบันปอเนาะ</span>
-        <span class="ds">นิเทศ 7 ฉบับ · 3 รอบต่อปี — สำรวจ วางแผน สังเกตชั้น ติดตาม และสะท้อนผลด้วย AI (7 ฉบับ/รอบ)</span>
-        <span class="go">เข้าสู่ระบบปอเนาะ →</span>
-      </a>
-      <a class="card" href="https://narapeo96000.github.io/nitedtadika2026/" target="_blank" rel="noopener" style="--c:#059669;">
-        <span class="ic" style="background:#059669;">🧒‍🎓</span>
-        <span class="tt">นิเทศตาดีกา/ศอม.</span>
-        <span class="ds">ประเมิน 5 แบบฟอร์ม 150 คะแนน — หลักสูตร การจัดการเรียนรู้ วัดผลผู้เรียน และสรุปผลรายศูนย์</span>
-        <span class="go">เข้าสู่ระบบตาดีกา →</span>
-      </a>
-      <a class="card" style="--c:#d97706;" href="https://narapeo96000.github.io/nitedopec2026/" target="_blank">
-        <span class="ic" style="background:#d97706;">🏫</span>
-        <span class="tt">นิเทศโรงเรียนเอกชน</span>
-        <span class="ds">นิเทศ ติดตาม และตรวจเยี่ยมสถานศึกษาเอกชนในระบบ จ.นราธิวาส</span>
-        <span class="go">เข้าสู่ระบบโรงเรียนเอกชน →</span>
-      </a>
-    </div>
+    <div class="section-title">เข้าสู่ระบบนิเทศตามสังกัด</div>
+    <div class="portal-note">พอร์ทัลกลางนี้ออกแบบให้เป็นจุดเริ่มต้นเดียวของผู้ใช้งานทุกสังกัด ระบบที่มีลิงก์แล้วกดเข้าสู่ระบบได้ทันที ส่วนระบบที่ยังไม่มี URL จะเปิดใช้งานหลังเชื่อมต่อ repository และ API ของหน่วยงานนั้น</div>
+    <div class="sysgrid" id="systemGrid"></div>
 
     <div class="section-title">สรุปสถานภาพระบบ</div>
     <div class="meta">
@@ -106,17 +95,42 @@
         <div><b>สถาบันปอเนาะ</b><br><span id="metaPondok">—</span></div>
         <div><b>ศูนย์ตาดีกา/ศอม.</b><br><span id="metaTadika">—</span></div>
         <div><b>การนิเทศ</b><br><span id="metaEvals">—</span></div>
+        <div><b>ระบบที่รอเชื่อมต่อ</b><br><span id="metaPending">4 ระบบรัฐบาล</span></div>
       </div>
     </div>
   </div>
 
-  <div class="foot-bar">ระบบนิเทศออนไลน์ จ.นราธิวาส · ปอเนาะ | ตาดีกา/ศอม. | โรงเรียนเอกชน</div>
+  <div class="foot-bar">ศูนย์กลางระบบนิเทศออนไลน์ จ.นราธิวาส · โรงเรียนเอกชน | โรงเรียนรัฐบาล | โรงเรียน ตชด. | โรงเรียนเทศบาล | ปอเนาะ | ตาดีกา</div>
   <footer>
-    ข้อมูลจากฐานข้อมูลระบบนิเทศตาดีกา และระบบนิเทศปอเนาะ (อัปเดตอัตโนมัติ)<br>
-    ติดต่อผู้ดูแลระบบสำหรับการเข้าใช้งานทั้งหมด
+    ข้อมูลสถิติที่เชื่อมต่อจะแสดงตามระบบต้นทางและอัปเดตอัตโนมัติ<br>
+    ติดต่อผู้ดูแลระบบ Platform เพื่อขอสิทธิ์และเชื่อมต่อระบบของแต่ละสังกัด
   </footer>
 
   <script>
+    const PORTAL_SYSTEMS = [
+      { key:'private', icon:'🏫', color:'#d97706', title:'นิเทศโรงเรียนเอกชนในระบบ', desc:'นิเทศ ติดตาม และตรวจเยี่ยมสถานศึกษาเอกชนในระบบ จ.นราธิวาส', href:'https://narapeo96000.github.io/nitedopec2026/', ready:true, go:'เข้าสู่ระบบโรงเรียนเอกชน →' },
+      { key:'primary', icon:'🏫', color:'#2563eb', title:'นิเทศโรงเรียนรัฐบาลประถมศึกษา', desc:'ระบบนิเทศ ติดตาม และพัฒนาคุณภาพโรงเรียนรัฐบาลระดับประถมศึกษา', ready:false },
+      { key:'border', icon:'🛡️', color:'#475569', title:'นิเทศโรงเรียน ตชด.', desc:'ระบบนิเทศโรงเรียนตำรวจตระเวนชายแดนและการพัฒนาคุณภาพผู้เรียน', ready:false },
+      { key:'secondary', icon:'🏢', color:'#7c3aed', title:'นิเทศโรงเรียนรัฐบาลมัธยมศึกษา', desc:'ระบบนิเทศ ติดตาม และพัฒนาคุณภาพโรงเรียนรัฐบาลระดับมัธยมศึกษา', ready:false },
+      { key:'municipal', icon:'🏛️', color:'#be123c', title:'นิเทศโรงเรียนสังกัดเทศบาล', desc:'ระบบนิเทศโรงเรียนสังกัดองค์กรปกครองส่วนท้องถิ่นและเทศบาล', ready:false },
+      { key:'pondok', icon:'🕌', color:'#0f766e', title:'นิเทศสถาบันปอเนาะ', desc:'นิเทศ 7 ฉบับ · 3 รอบต่อปี — สำรวจ วางแผน สังเกตชั้น ติดตาม และสะท้อนผลด้วย AI', href:'https://narapeo96000.github.io/nitedpondok2026/', ready:true, go:'เข้าสู่ระบบปอเนาะ →' },
+      { key:'tadika', icon:'🧒‍🎓', color:'#059669', title:'นิเทศตาดีกา/ศอม.', desc:'ประเมิน 5 แบบฟอร์ม 150 คะแนน — หลักสูตร การจัดการเรียนรู้ วัดผลผู้เรียน และสรุปผลรายศูนย์', href:'https://narapeo96000.github.io/nitedtadika2026/', ready:true, go:'เข้าสู่ระบบตาดีกา →' }
+    ];
+
+    function renderSystems() {
+      const host = document.getElementById('systemGrid');
+      if (!host) return;
+      host.innerHTML = PORTAL_SYSTEMS.map(s => {
+        const badge = s.ready ? '<span class="system-badge">พร้อมใช้งาน</span>' : '<span class="system-badge soon">รอเชื่อมต่อ</span>';
+        const body = `<span class="ic" style="background:${s.color};">${s.icon}</span>${badge}<span class="tt">${s.title}</span><span class="ds">${s.desc}</span><span class="go">${s.ready ? s.go : 'กำลังเตรียมระบบ · ติดต่อผู้ดูแล Platform'}</span>`;
+        return s.ready
+          ? `<a class="card" href="${s.href}" target="_blank" rel="noopener" style="--c:${s.color};" data-system="${s.key}">${body}</a>`
+          : `<div class="card card-soon" style="--c:${s.color};" data-system="${s.key}" aria-disabled="true">${body}</div>`;
+      }).join('');
+      fill('st_systems', num(PORTAL_SYSTEMS.length));
+      fill('st_ready', num(PORTAL_SYSTEMS.filter(s => s.ready).length));
+    }
+
     const API = {
       pondok: 'https://script.google.com/macros/s/AKfycbzon0T2E0dxsoZH4NoiKFAFr-jiNgV9e_zpynCm5k0gDErNQSUgIJY2tI5pyp4g0S41/exec',
       tadika: 'https://script.google.com/macros/s/AKfycbxnmbY96u9qCj0dBzPBJK9glPlcibkDkD1r4p1i6tW9vkoAotX0LVpCHE-1-guglsCohw/exec',
@@ -177,6 +191,7 @@
       fill('metaEvals', 'ปอเนาะ ' + num(pEval) + ' ครั้ง · ตาดีกา ' + num(tEval) + ' ครั้ง · รร.เอกชน ' + num(schoolEval) + ' ครั้ง รวม ' + num(pEval + tEval + schoolEval) + ' ครั้ง');
     }
 
+    renderSystems();
     (async function boot() { await loadStats(); })();
   </script>
 </body>
