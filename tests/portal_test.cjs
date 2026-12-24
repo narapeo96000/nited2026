@@ -8,6 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const DATA = {
   getStatsPublic: { totalSchools: 100, staff: 2000, students: 30000, totalEval: 7 },
   getStatsPondok: { totalPondok: 63, staff: 300, students: 4000, totalEval: 5 },
+  secondary: { totalSchools: 17, staff: 1000, students: 15000, totalEval: 0, scheduled: 4 },
   getStats: { tkTotal: 676, totalTadika: 3, tkTeachers: { total: 3500 }, tkStudents: { total: 50000 }, totalEval: 3 }
 };
 (async () => {
@@ -20,8 +21,10 @@ const DATA = {
   await context.route('**/*', route => {
     const req = route.request();
     if (req.url() === 'https://portal.test/') return route.fulfill({ contentType: 'text/html', body: html });
-    if (req.url().startsWith('https://script.google.com/')) {
-      const { action } = req.postDataJSON();
+    const secondary = req.url() === 'https://nited-sesaonara.narapeo96000.workers.dev/api/stats';
+    if (secondary) assert.equal(req.method(), 'GET');
+    if (secondary || req.url().startsWith('https://script.google.com/')) {
+      const { action } = secondary ? { action: 'secondary' } : req.postDataJSON();
       assert(DATA[action], 'Only public statistics may be requested: ' + action);
       if (down.includes(action)) return route.abort();
       return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify({ success: true, data: DATA[action] }) });
@@ -41,28 +44,29 @@ const DATA = {
   // บางระบบล่ม: ยอดรวมต้องบอกว่ามาจากกี่ระบบ
   down = ['getStatsPondok'];
   await page.locator('#reloadBtn').click(); await settled();
-  assert.equal(await text('st_centers'), '776');
-  assert.match(await text('st_centers_dtl'), /2 ระบบ/);
+  assert.equal(await text('st_centers'), '793');
+  assert.match(await text('st_centers_dtl'), /3 ระบบ/);
   assert.match(await text('statsTime'), /ปอเนาะ/);
   assert.match(await page.locator('[data-row=pondok]').innerText(), /โหลดสถิติไม่ได้/);
 
   // ครบทุกระบบ แล้วล่มภายหลัง: ใช้ค่าที่บันทึกไว้พร้อมระบุเวลา
   down = [];
   await open();
-  assert.deepEqual([await text('st_centers'), await text('st_students'), await text('st_evals')], ['839', '84,000', '15']);
+  assert.deepEqual([await text('st_centers'), await text('st_students'), await text('st_evals')], ['856', '99,000', '15']);
   down = ['getStats'];
   await open();
-  assert.equal(await text('st_centers'), '839');
+  assert.equal(await text('st_centers'), '856');
   assert.match(await page.locator('[data-row=tadika]').innerText(), /ข้อมูลที่บันทึกไว้เมื่อ/);
 
-  assert.match(await page.locator('[data-row=private]').innerText(), /ไม่รวมแบบระดับพื้นที่/);
+  assert.deepEqual(await page.locator('[data-row=secondary] td').allInnerTexts(), ['17', '1,000', '15,000', '0']);
+  assert.match(await page.locator('[data-row=secondary]').innerText(), /HRMS/);
 
   // การ์ดและลิงก์
-  assert.equal(await page.locator('#systemGrid [data-system]').count(), 7);
+  assert.equal(await page.locator('#systemGrid [data-system]').count(), 5);
   const links = await page.locator('#systemGrid a').evaluateAll(a => a.map(x => x.href));
   assert.equal(links.length, 4);
   assert(links.every(h => h.startsWith('https://')));
-  assert.equal(await text('st_ready'), '4/7');
+  assert.equal(await text('st_ready'), '4/5');
   assert.equal(await page.locator('#systemGrid a[data-system=primary]').count(), 0);
 
   // ขนาดหน้าจอ + ธีม + contrast
