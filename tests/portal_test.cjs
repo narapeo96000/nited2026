@@ -8,6 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const DATA = {
   getStatsPublic: { totalSchools: 100, staff: 2000, students: 30000, totalEval: 7 },
   getStatsPondok: { totalPondok: 63, staff: 300, students: 4000, totalEval: 5 },
+  getDashboardStats: { totalSups: 2, supervisedCount: 1, pendingCount: 1, avgScore: '3.00' },
   secondary: { totalSchools: 17, staff: 1000, students: 15000, totalEval: 0, scheduled: 4 },
   getStats: { tkTotal: 676, totalTadika: 3, tkTeachers: { total: 3500 }, tkStudents: { total: 50000 }, totalEval: 3 }
 };
@@ -52,7 +53,7 @@ const DATA = {
   // ครบทุกระบบ แล้วล่มภายหลัง: ใช้ค่าที่บันทึกไว้พร้อมระบุเวลา
   down = [];
   await open();
-  assert.deepEqual([await text('st_centers'), await text('st_students'), await text('st_evals')], ['856', '99,000', '15']);
+  assert.deepEqual([await text('st_centers'), await text('st_students'), await text('st_evals')], ['856', '99,000', '17']);
   down = ['getStats'];
   await open();
   assert.equal(await text('st_centers'), '856');
@@ -64,10 +65,11 @@ const DATA = {
   // การ์ดและลิงก์
   assert.equal(await page.locator('#systemGrid [data-system]').count(), 5);
   const links = await page.locator('#systemGrid a').evaluateAll(a => a.map(x => x.href));
-  assert.equal(links.length, 4);
+  assert.equal(links.length, 5);
   assert(links.every(h => h.startsWith('https://')));
-  assert.equal(await text('st_ready'), '4/5');
-  assert.equal(await page.locator('#systemGrid a[data-system=primary]').count(), 0);
+  assert.equal(await text('st_ready'), '5/5');
+  assert.equal(await text('st_pending'), 'เชื่อมต่อครบทุกสังกัด');
+  assert.deepEqual(await page.locator('[data-row=primary] td').allInnerTexts(), ['—', '—', '—', '2']);
 
   // ขนาดหน้าจอ + ธีม + contrast
   down = [];
