@@ -2,6 +2,7 @@
 process.env.TZ = 'Asia/Bangkok';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
+import { MAP } from '../src/evaluations.js';
 import { stretch } from '../src/stretch.js';
 import { oldApi, Sheet } from './old-api.mjs';
 import { pushSheets, receiver, start, SYNC_KEY } from './server.mjs';
@@ -73,6 +74,14 @@ try {
   });
   const again = await pushSheets(server, sheets);
   await ok('ส่งซ้ำไม่เพิ่มข้อมูล', () => assert.deepEqual([again['tadika:orgs'].same, again['tadika:evaluations'].same, again['opec:evaluations'].same, again['tadika:finish'].removed], [2, 3, 2, 0]));
+  await ok('กรอกทั้งสองแบบคิดจากแบบครบทุกด้าน คะแนนทั่วไปเต็ม 3 ไม่นำมาคิด', () => {
+    const full = 'แบบที่ 1-5 (ครบทุกด้าน)', text3 = { ...general(Array(12).fill(3)) }, zero = { 1: Array(15).fill(0) };
+    const m = (answers, g, type = full) => { const r = MAP.tadika({ answers, generalRecord: g }, type); return [r.form, r.answers.filter(a => /^\d/.test(a.c)).length]; };
+    assert.deepEqual(m(FLAT.answers, text3), ['tadika-full', 55]);
+    assert.deepEqual(m(FLAT.answers, general(Array(12).fill(0))), ['tadika-full', 55]);
+    assert.deepEqual(m(zero, text3), ['tadika-general', 0]);
+    assert.deepEqual(m(FLAT.answers, general(S12), 'ครั้งที่ 1 (พฤษภาคม)'), ['tadika-general', 12]);
+  });
   await ok('ระหว่างย้ายเขียนจากหน้าเว็บไม่ได้', async () => {
     const t = await login('staff', 'staff-pass');
     assert.equal((await post('pondok', { action: 'savePondokEvaluation', payload: SYS.pondok.payload(), token: t })).code, 'READ_ONLY');

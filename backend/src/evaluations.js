@@ -41,16 +41,17 @@ export const MAP = {
     return { form: 'pondok-' + text(d.formNo), answers, date: isoDate(obj(d.meta).date || d.visitDate), roundText: d.round, context: obj(d.meta) };
   },
   tadika(d, formType) {
-    const g = obj(d.generalRecord), meta = obj(g.meta), answers = [], base = { date: isoDate(meta.date), roundText: formType, context: meta };
-    (Array.isArray(g.answers) ? g.answers : []).forEach((value, i) => add(answers, i + 1, value, (g.notes || [])[i]));
-    for (const [k, value] of Object.entries(obj(g.summary))) add(answers, k, value);
-    if (answers.length) return { form: 'tadika-general', answers, ...base };
+    const g = obj(d.generalRecord), meta = obj(g.meta), full = [], general = [], base = { date: isoDate(meta.date), roundText: formType, context: meta };
     for (const [f, sizes] of Object.entries(TADIKA_SECTIONS)) {
       const list = sectioned(obj(d.answers)[f], sizes), notes = sectioned(obj(d.notes)[f], sizes);
-      list.forEach((sec, si) => Array.isArray(sec) && sec.forEach((value, i) => value && add(answers, `${f}.${si + 1}.${i + 1}`, value, (notes[si] || [])[i])));
+      list.forEach((sec, si) => Array.isArray(sec) && sec.forEach((value, i) => value && add(full, `${f}.${si + 1}.${i + 1}`, value, (notes[si] || [])[i])));
     }
-    if (answers.length) for (const k of ['strengths', 'improve', 'comment']) add(answers, k, d[k]);
-    return { form: answers.length ? 'tadika-full' : 'tadika-general', answers, ...base };
+    if (full.length) for (const k of ['strengths', 'improve', 'comment']) add(full, k, d[k]);
+    const list = Array.isArray(g.answers) ? g.answers : [], old = list.some(x => Number(x) > 2);   // รุ่นแรกให้คะแนนทั่วไปเต็ม 3 จึงเก็บไว้แต่ไม่คิดร้อยละ
+    list.forEach((value, i) => add(general, (old ? 'old.' : '') + (i + 1), value, (g.notes || [])[i]));
+    for (const [k, value] of Object.entries(obj(g.summary))) add(general, k, value);
+    const isFull = full.length && (!general.length || formType.includes('ครบทุกด้าน'));
+    return { form: isFull ? 'tadika-full' : 'tadika-general', answers: isFull ? full : general, ...base };
   }
 };
 
