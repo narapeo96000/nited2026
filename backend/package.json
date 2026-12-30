@@ -1,0 +1,11 @@
+{
+  "name": "nited-core-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/api.test.mjs",
+    "migrate:local": "wrangler d1 migrations apply nited-core --local",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

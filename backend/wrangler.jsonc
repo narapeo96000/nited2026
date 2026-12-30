@@ -1,0 +1,14 @@
+{
+  "name": "nited-core-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "vars": { "ALLOWED_ORIGINS": "https://narapeo96000.github.io" },
+  // ก่อน deploy: สร้างฐานด้วย `wrangler d1 create nited-core --location apac` แล้วแทน database_id
+  // ความลับที่ต้องตั้งด้วย `wrangler secret put`: SYNC_KEY (32 ตัวขึ้นไป ตรงกับใน Script Properties) และ SHEET_BACKUP_URL (URL /exec ของ sync/sync.gs)
+  "triggers": { "crons": ["*/5 * * * *"] },   // ตามเก็บคิวสำรองที่ส่งไม่สำเร็จ
+  "d1_databases": [
+    { "binding": "DB", "database_name": "nited-core", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ]
+}
