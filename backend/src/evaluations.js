@@ -16,6 +16,14 @@ const add = (list, code, value, note) => {
   if (value == null || (isList ? !value.length : text(value) === '')) return;
   list.push({ c: String(code), v: isList || typeof value === 'object' ? JSON.stringify(value) : value === 'N/A' ? 'NA' : String(value), n: text(note) || null });
 };
+// แบบตาดีกาครบทุกด้าน: รุ่นเก่าเก็บคะแนนเรียงติดกันทั้งแบบ รุ่นหลังแยกตามหมวด
+const TADIKA_SECTIONS = { 1: [5, 5, 5], 2: [4, 6, 4, 4], 3: [4, 5, 4, 4], 4: [5] };
+function sectioned(list, sizes) {
+  if (!Array.isArray(list)) return [];
+  if (list.some(Array.isArray)) return list;
+  let at = 0;
+  return sizes.map(n => list.slice(at, at += n));
+}
 export const MAP = {
   opec(d) {
     const answers = [];
@@ -37,7 +45,10 @@ export const MAP = {
     (Array.isArray(g.answers) ? g.answers : []).forEach((value, i) => add(answers, i + 1, value, (g.notes || [])[i]));
     for (const [k, value] of Object.entries(obj(g.summary))) add(answers, k, value);
     if (answers.length) return { form: 'tadika-general', answers, ...base };
-    for (const f of ['1', '2', '3', '4']) (obj(d.answers)[f] || []).forEach?.((sec, si) => Array.isArray(sec) && sec.forEach((value, i) => value && add(answers, `${f}.${si + 1}.${i + 1}`, value)));
+    for (const [f, sizes] of Object.entries(TADIKA_SECTIONS)) {
+      const list = sectioned(obj(d.answers)[f], sizes), notes = sectioned(obj(d.notes)[f], sizes);
+      list.forEach((sec, si) => Array.isArray(sec) && sec.forEach((value, i) => value && add(answers, `${f}.${si + 1}.${i + 1}`, value, (notes[si] || [])[i])));
+    }
     if (answers.length) for (const k of ['strengths', 'improve', 'comment']) add(answers, k, d[k]);
     return { form: answers.length ? 'tadika-full' : 'tadika-general', answers, ...base };
   }

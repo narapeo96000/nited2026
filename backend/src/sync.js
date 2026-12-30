@@ -13,6 +13,8 @@ const PONDOK_HEADERS = { id: /^รหัส/, name: /^ชื่อ/, address: /^
 
 export const master = async (db, scope) => parse((await db.prepare('SELECT value FROM settings WHERE key = ?').bind('master:' + scope).first())?.value, 'sheet');
 const issue = (db, sheet, key, raw, why) => db.prepare('INSERT INTO import_rows(sheet, row_key, raw, issue) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(sheet, row_key) DO UPDATE SET raw = excluded.raw, issue = excluded.issue WHERE raw <> excluded.raw OR issue <> excluded.issue').bind(sheet, key, JSON.stringify(raw), why);
+// ช่องที่ชีตแปลงเป็นวันที่ ไม่มีเวลา
+const day = v => (typeof v === 'string' ? v.replace(/^(\d{4}-\d\d-\d\d) 00:00:00$/, '$1') : v);
 const reason = e => e.message.match(/EMPTY_EVALUATION|VERSION_CONFLICT|CHECK constraint failed: \w+|UNIQUE constraint failed: [\w., ]+/)?.[0] || 'ERROR: ' + e.message.slice(0, 80);
 
 async function users(db, rows) {
@@ -49,19 +51,19 @@ async function orgs(db, type, rows, header) {
     columns = Object.entries(PONDOK_HEADERS).map(([k, re]) => [k, h.findIndex(x => re.test(x)), h.filter(x => re.test(x)).length]);
     if (columns.some(c => c[2] !== 1)) return fail('หัวตาราง ADDR_PONDOK แถว 2 ไม่ถูกต้อง');
   }
-  const regs = rows.map(([key, ...r]) => ({ key: text(key), reg: Object.fromEntries(columns.map(([k, i]) => [k, r[i] ?? ''])) })).filter(x => text(x.reg.id));
+  const regs = rows.map(([key, ...r]) => ({ key: text(key), reg: Object.fromEntries(columns.map(([k, i]) => [k, day(r[i] ?? '')])) })).filter(x => text(x.reg.id));
   const found = (await db.prepare('SELECT id, official_code, version, register FROM organizations WHERE type_code = ? AND official_code IN (SELECT value FROM json_each(?))').bind(type, JSON.stringify(regs.map(x => text(x.reg.id)))).all()).results;
   const have = new Map(found.map(o => [o.official_code, o])), count = { added: 0, changed: 0, same: 0, issues: 0 };
-  for (const { key, reg } of regs) {
+  await Promise.all(regs.map(async ({ key, reg }) => {   // ส่งพร้อมกันเพื่อไม่ต้องรอทีละแถว แต่ละแถวเป็น transaction ของตัวเอง
     const org = have.get(text(reg.id)), stored = JSON.stringify(reg);
     // รหัสซ้ำในชีต: แถวแรกเป็นตัวจริง แถวหลังเข้ารายการตรวจ
-    if (!key.endsWith('|0')) { await issue(db, ADDR[type], key, reg, 'duplicate_code').run(); count.issues++; continue; }
-    if (org && org.register === stored) { count.same++; continue; }
+    if (!key.endsWith('|0')) { await issue(db, ADDR[type], key, reg, 'duplicate_code').run(); count.issues++; return; }
+    if (org && org.register === stored) { count.same++; return; }
     try {
       await db.batch([...saveOrg(db, type, reg, org), db.prepare('DELETE FROM import_rows WHERE sheet = ? AND row_key = ?').bind(ADDR[type], key)]);
       count[org ? 'changed' : 'added']++;
     } catch (e) { await issue(db, ADDR[type], key, reg, reason(e)).run(); count.issues++; }
-  }
+  }));
   return { success: true, ...count };
 }
 
@@ -74,16 +76,16 @@ async function evaluations(db, type, rows) {
     db.prepare('SELECT id, official_code FROM organizations WHERE type_code = ? AND official_code IN (SELECT value FROM json_each(?))').bind(type, JSON.stringify(list.map(x => text(x.r[1]))))
   ])).map(x => x.results);
   const have = new Map(olds.map(o => [o.request_id, o])), org = new Map(orgRows.map(o => [o.official_code, o]));
-  for (const { key, r, hash } of list) {
+  await Promise.all(list.map(async ({ key, r, hash }) => {
     const current = have.get(id(key));
-    if (current?.content_hash === hash) { count.same++; continue; }
+    if (current?.content_hash === hash) { count.same++; return; }
     const bad = async why => { await issue(db, sheet, key, r, why).run(); count.issues++; };
     const json = type === 'opec' ? r[5] : r[11], details = obj(parse(json, null)), createdAt = fromBkk(r[0]);
-    if (!org.get(text(r[1]))) { await bad('unknown_organization'); continue; }
-    if (!createdAt) { await bad('bad_timestamp'); continue; }
-    if (!Object.keys(details).length) { await bad('bad_details'); continue; }
+    if (!org.get(text(r[1]))) { await bad('unknown_organization'); return; }
+    if (!createdAt) { await bad('bad_timestamp'); return; }
+    if (!Object.keys(details).length) { await bad('bad_details'); return; }
     const formType = type === 'opec' ? 'นิเทศทั่วไประดับพื้นที่' : text(r[3]), mapped = MAP[type](details, formType), form = await loadForm(db, mapped.form);
-    if (!form) { await bad('unknown_form'); continue; }
+    if (!form) { await bad('unknown_form'); return; }
     const { good, bad: unmapped } = splitAnswers(form, mapped.answers), supervisor = text(r[type === 'opec' ? 4 : 12]);
     // DATA_PONDOK รุ่นเก่าสลับคอลัมน์ผู้แก้ไขกับเวลาแก้ไข
     const [editor, editAt] = type === 'opec' ? ['', null] : fromBkk(r[13]) ? [text(r[14]), fromBkk(r[13])] : [text(r[13]), fromBkk(r[14])];
@@ -94,7 +96,7 @@ async function evaluations(db, type, rows) {
       db.prepare('DELETE FROM import_rows WHERE sheet = ? AND row_key = ?').bind(sheet, key)]);
       count[current ? 'changed' : 'added']++;
     } catch (e) { await bad(reason(e)); }
-  }
+  }));
   return { success: true, ...count };
 }
 

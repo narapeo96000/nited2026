@@ -98,7 +98,7 @@ export function registerChanges(type, reg, next, base) {
 const s = v => String(v ?? '');
 const v = x => x ?? '';
 export const PUBLIC_SHAPE = {
-  opec: r => ({ id: text(r.id), name: s(r.name), address: s(r.address), dist: s(r.dist), subdist: s(r.subdist), phone: s(r.phone), form: normalizeForm(r.form), admin: s(r.admin), staff: s(r.staff), students: s(r.students), coords: s(r.coords) }),
+  opec: r => ({ id: text(r.id), name: s(r.name), address: s(r.address), dist: s(r.dist), subdist: s(r.subdist), phone: s(r.phone), form: normalizeForm(r.form), admin: s(r.admin), staff: s(r.staff || ''), students: s(r.students || ''), coords: s(r.coords) }),
   pondok: r => ({ type: TYPE_LABEL.pondok, id: r.id, name: v(r.name), address: v(r.address), dist: v(r.dist), subdist: v(r.subdist), phone: v(r.phone), staff: v(r.staff), students: v(r.students), foreign: v(r.foreign), coords: s(r.coords) }),
   // ไม่ส่งชื่อประธาน วุฒิ และเบอร์โทรในรายการสาธารณะ
   tadika: r => ({ id: r.id, type: TYPE_LABEL.tadika, status: v(r.status), name: v(r.name), mosque: v(r.mosque), foundedDate: v(r.foundedDate), regNum: v(r.regNum), size: v(r.size),

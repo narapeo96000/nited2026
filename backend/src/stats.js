@@ -12,7 +12,7 @@ export async function stats(db, type, isPublic) {
   const orgs = await registers(db, type);
   const [groups, latestRows, users] = (await db.batch([
     db.prepare(`SELECT v.org_id, e.pct, e.grade, l.level, count(*) AS n ${EVALS} GROUP BY 1, 2, 3, 4`).bind(type),
-    db.prepare(`SELECT e.created_at, e.pct, e.grade, l.level, l.org_name, l.form_type, o.official_code ${EVALS} ORDER BY e.created_at DESC, e.id DESC LIMIT 10`).bind(type),
+    db.prepare(`SELECT e.created_at, e.pct, e.grade, l.level, l.org_name, l.form_type, json_extract(o.register, '$.id') AS code ${EVALS} ORDER BY e.created_at DESC, e.id DESC LIMIT 10`).bind(type),
     db.prepare('SELECT count(*) AS n FROM users')
   ])).map(r => r.results);
   const levels = { 'ดีมาก': 0, 'ดี': 0, 'พอใช้': 0, 'ต้องปรับปรุง': 0, ...(type === 'pondok' ? { 'ไม่ประเมิน': 0 } : {}), ...(type === 'opec' ? {} : { 'ไม่ระบุ': 0 }) };
@@ -30,7 +30,7 @@ export async function stats(db, type, isPublic) {
     const typeCount = { 'แบบสอนสามัญ': 0, 'แบบสอนสามัญควบคู่ศาสนาอิสลาม': 0, 'การศึกษาสงเคราะห์': 0 };
     for (const o of orgs) { const f = normalizeForm(o.reg.form); if (f) typeCount[f] = (typeCount[f] || 0) + 1; }
     return { success: true, data: { totalSchools: orgs.length, areaEval: totalEval, staff: sum(orgs, 'staff'), students: sum(orgs, 'students'), typeCount, ...common,
-      latest: latest.map(({ r, ...x }) => ({ ...x, id: r.official_code, form: r.form_type, pct: isPublic ? '' : r.pct ?? '', level: isPublic ? '' : levelOf(r) })) } };
+      latest: latest.map(({ r, ...x }) => ({ ...x, id: r.code, form: r.form_type, pct: isPublic ? '' : r.pct ?? '', level: isPublic ? '' : levelOf(r) })) } };
   }
   if (type === 'pondok') return { success: true, data: { totalPondok: orgs.length, staff: sum(orgs, 'staff'), students: sum(orgs, 'students'), foreign: sum(orgs, 'foreign'), ...common,
     latest: latest.map(({ r, ...x }) => ({ ...x, formType: r.form_type, pct: r.pct ?? 0, level: levelOf(r) in levels ? levelOf(r) : 'ไม่ระบุ' })) } };

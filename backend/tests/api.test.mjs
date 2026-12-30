@@ -17,26 +17,28 @@ const P8 = { ...Object.fromEntries([...'AB'].flatMap(s => Array.from({ length: 6
 const pondokDetails = { formNo: 8, round: 'ครั้งที่ 1 (พฤษภาคม)', answers: P8, notes: { 'F8.A.0': 'ดี' }, summary: { good: 'เด่น', support: ['หนังสือ'] }, actionPlan: [], strengths: '', improve: '', support: '', agreements: '', comment: '' };
 const general = (scores, date = '2026-07-01') => ({ answers: scores, notes: ['ก'], meta: { date, contact: 'ผู้ติดต่อ', levels: '' }, summary: { g_strengths: 'เด่น', helpOptions: ['สื่อ'], followOptions: [], followOther: '' } });
 const tadikaDetails = scores => ({ answers: { 1: [[0, 0]], 2: [], 3: [], 4: [] }, notes: {}, generalRecord: general(scores), form1: {}, form2: {}, form3: {}, form4: {}, form5: {}, actionPlan: [], comment: '', strengths: '', improve: '' });
+const FLAT = { answers: { 1: Array(15).fill(2), 2: Array(18).fill(2), 3: Array(17).fill(2), 4: Array(5).fill(2) }, notes: { 1: Array(15).fill('') }, form5: {}, actionPlan: [], comment: '' };   // รูปแบบรุ่นเก่า
 const S12 = [2, 1, 2, 'N/A', 2, 2, 0, 1, 2, 2, 1, 2];
 function world() {
   const H = Array(15).fill('h');
   return Object.fromEntries(Object.entries({
     USERS: [['Username', 'Password', 'ชื่อ-นามสกุล', 'เบอร์โทร', 'สถานะ', 'บทบาท'], ['boss', 'boss-pass', 'หัวหน้า', '0810000000', 'ใช้งาน', 'ผู้ดูแลระบบ'], ['staff', 'staff-pass', 'ผู้นิเทศ', '', 'ใช้งาน', 'ผู้ใช้'],
       ['other', 'other-pass', 'คนอื่น', '', '', ''], ['newbie', 'new-pass1', 'รอ', '', 'รออนุมัติ', 'ผู้ใช้'], ['แว้ง', 'waeng-pass', 'ผู้ใช้ อ.แว้ง', '', 'ใช้งาน', 'ผู้ใช้']],
-    ADDR_SCHOOL: [H, ['S1', 'โรงเรียนหนึ่ง', 'ม.1', 'เมือง', 'บางนาค', '073-511111', 'สามัญศึกษา', 'ผอ.ก', 10, 100, '6.4, 101.8'], ['S2', 'โรงเรียนสอง', '', 'แว้ง', 'แว้ง', '', 'อิสลามควบคู่สามัญ', '', '', 1200, '']],
+    ADDR_SCHOOL: [H, [1196100001, 'โรงเรียนหนึ่ง', 'ม.1', 'เมือง', 'บางนาค', '073-511111', 'สามัญศึกษา', 'ผอ.ก', 10, 100, '6.4, 101.8'], ['S2', 'โรงเรียนสอง', '', 'แว้ง', 'แว้ง', '', 'อิสลามควบคู่สามัญ', '', 0, 1200, '']],
     ADDR_PONDOK: [H, ['รหัส', 'ชื่อปอเนาะ', 'ที่อยู่', 'อำเภอ', 'ตำบล', 'โทรศัพท์', 'บุคลากร', 'ผู้เรียน', 'ผู้เรียนต่างชาติ', 'พิกัดแผนที่'], [1196300001, 'ปอเนาะหนึ่ง', 'ม.2', 'ระแงะ', 'ตันหยงมัส', '0812345678', 5, 60, 2, ''], [1196300002, 'ปอเนาะสอง', '', 'ยี่งอ', '', '', '', '', '', '']],
     ADDR_TADEKA: [H, H, H, H, H, ['TADEKA-001', 'จดทะเบียน', 'มัสยิดหนึ่ง', 'ศูนย์หนึ่ง', 'ประธานลับ', 'ป.6', 'ซานาวี', '', 'ท.1', 'ม.3', 'แว้ง', 'แว้ง', '0899999999', 'เล็ก', 2, 3, 5, 20, 30, 50, 5.9, 101.8, 3],
       ['TADEKA-002', 'ไม่จดทะเบียน', '', 'ศูนย์สอง', '', '', '', '', '', '', 'โละจูด', 'แว้ง', '', '', 1, 1, '', 5, 5, '', '', '', ''], ['TADEKA-001', 'จดทะเบียน', '', 'ศูนย์รหัสซ้ำ'], ['@bad', 'จดทะเบียน', '', 'รหัสผิดรูปแบบ']],
-    AREA_EVALUATIONS: [H, [T('2026-06-10T09:00:00'), 'S1', 'โรงเรียนหนึ่ง', '2026-06-10', 'ผู้นิเทศ (staff)', JSON.stringify({ ...area(22), ...meta('staff') })], [T('2026-06-11T09:00:00'), 'S1', 'โรงเรียนหนึ่ง', '', 'อำเภอแว้ง', JSON.stringify(area(10, { visitDate: '' }))]],
+    AREA_EVALUATIONS: [H, [T('2026-06-10T09:00:00'), 1196100001, 'โรงเรียนหนึ่ง', '2026-06-10', 'ผู้นิเทศ (staff)', JSON.stringify({ ...area(22), ...meta('staff') })], [T('2026-06-11T09:00:00'), 1196100001, 'โรงเรียนหนึ่ง', '', 'อำเภอแว้ง', JSON.stringify(area(10, { visitDate: '' }))]],
     DATA_PONDOK: [H, [T('2026-06-01T10:00:00'), 1196300001, 'ปอเนาะหนึ่ง', 'แบบที่ 8', 6, 6, 5, '', 17, 57, 'พอใช้', JSON.stringify({ ...pondokDetails, ...meta('staff') }), 'ผู้นิเทศ', 'ผู้นิเทศ', T('2026-06-01T10:00:00')]],
     DATA_TADEKA: [['Timestamp', 'ID ศูนย์', 'ชื่อศูนย์', 'ประเภทการประเมิน', 'คะแนนแบบ1', 'คะแนนแบบ2', 'คะแนนแบบ3', 'คะแนนแบบ4', 'รวม/150', 'ร้อยละ', 'ระดับ', 'รายละเอียด', 'ผู้นิเทศ', 'ผู้แก้ไขล่าสุด', 'แก้ไขครั้งล่าสุด'], [T('2026-07-01T08:00:00'), 'TADEKA-001', 'ศูนย์หนึ่ง', 'ครั้งที่ 1 (พฤษภาคม)', 0, 0, 0, 0, 17, 71, 'ดี', JSON.stringify(tadikaDetails(S12)), 'อำเภอแว้ง', 'อำเภอแว้ง', T('2026-07-01T08:00:00')],
+      [T('2026-06-02T08:00:00'), 'TADEKA-002', 'ศูนย์สอง', 'แบบที่ 1-5 (ครบทุกด้าน)', 30, 36, 34, 10, 100, 67, 'ดี', JSON.stringify(FLAT), 'ผู้นิเทศ', 'ผู้นิเทศ', T('2026-06-02T08:00:00')],
       [T('2026-07-02T08:00:00'), 'TADEKA-002', 'ศูนย์สอง', 'ครั้งที่ 1 (พฤษภาคม)', 0, 0, 0, 0, 0, 0, 'ต้องปรับปรุง', JSON.stringify(tadikaDetails(Array(12).fill(0))), 'ผู้นิเทศ', 'ผู้นิเทศ', T('2026-07-02T08:00:00')]]
   }).map(([k, rows]) => [k, new Sheet(k, structuredClone(rows))]));
 }
 const SYS = {
-  opec: { folder: 'nitedopec2026', id: 'S1', reads: [['getSchoolListPublic'], ['getSchoolList'], ['getStatsPublic'], ['getStatsSchool'], ['getSchoolData', 'S1'], ['getSchoolData', 'ไม่มี'], ['getAreaEvaluations', 'S1'], ['getAreaEvaluations', ''], ['getSchoolEvaluations', 'S1']],
+  opec: { folder: 'nitedopec2026', id: '1196100001', reads: [['getSchoolListPublic'], ['getSchoolList'], ['getStatsPublic'], ['getStatsSchool'], ['getSchoolData', '1196100001'], ['getSchoolData', 'ไม่มี'], ['getAreaEvaluations', '1196100001'], ['getAreaEvaluations', ''], ['getSchoolEvaluations', '1196100001']],
     history: 'getAreaEvaluations', save: 'saveAreaEvaluation', del: 'deleteAreaEvaluation',
-    payload: (x = {}) => ({ id: 'S1', name: 'โรงเรียนหนึ่ง', details: { ...area(22), ...x } }), change: { informant: 'ครู ข' }, delPayload: h => ({ id: 'S1', row: h.row, timestamp: h.timestamp }) },
+    payload: (x = {}) => ({ id: '1196100001', name: 'โรงเรียนหนึ่ง', details: { ...area(22), ...x } }), change: { informant: 'ครู ข' }, delPayload: h => ({ id: '1196100001', row: h.row, timestamp: h.timestamp }) },
   pondok: { folder: 'nitedpondok2026', id: 1196300001, reads: [['getPondokList'], ['getStatsPondok'], ['getPondokData', '1196300001'], ['getPondokData', { id: 'x' }], ['getEvaluations', 1196300001], ['getEvaluations', 'x']],
     history: 'getEvaluations', save: 'savePondokEvaluation', del: 'deletePondokEvaluation',
     payload: (x = {}) => ({ pondokData: { id: 1196300001, name: 'ปอเนาะหนึ่ง' }, evalData: { ...pondokDetails, formType: 'แบบที่ 8', score1: '6', score2: '6', score3: 5, score4: '', totalScore: '17', pct: '57', level: 'พอใช้', ...x } }), change: { comment: 'เพิ่ม' }, delPayload: h => ({ id: h.id, row: h.row, timestamp: h.timestamp }) },
@@ -67,10 +69,10 @@ try {
   // ---------- ย้ายข้อมูล ----------
   const first = await pushSheets(server, sheets);
   await ok('นำเข้าครบและแยกแถวที่ผิดออก', () => {
-    assert.deepEqual([first['tadika:orgs'].added, first['tadika:orgs'].issues, first['tadika:evaluations'].added, first['opec:evaluations'].added, first['pondok:evaluations'].added], [2, 2, 2, 2, 1]);
+    assert.deepEqual([first['tadika:orgs'].added, first['tadika:orgs'].issues, first['tadika:evaluations'].added, first['opec:evaluations'].added, first['pondok:evaluations'].added], [2, 2, 3, 2, 1]);
   });
   const again = await pushSheets(server, sheets);
-  await ok('ส่งซ้ำไม่เพิ่มข้อมูล', () => assert.deepEqual([again['tadika:orgs'].same, again['tadika:evaluations'].same, again['opec:evaluations'].same, again['tadika:finish'].removed], [2, 2, 2, 0]));
+  await ok('ส่งซ้ำไม่เพิ่มข้อมูล', () => assert.deepEqual([again['tadika:orgs'].same, again['tadika:evaluations'].same, again['opec:evaluations'].same, again['tadika:finish'].removed], [2, 3, 2, 0]));
   await ok('ระหว่างย้ายเขียนจากหน้าเว็บไม่ได้', async () => {
     const t = await login('staff', 'staff-pass');
     assert.equal((await post('pondok', { action: 'savePondokEvaluation', payload: SYS.pondok.payload(), token: t })).code, 'READ_ONLY');
@@ -78,7 +80,7 @@ try {
   });
   await ok('แถวที่แก้หรือลบในชีตตามมา', async () => {
     const w = world();
-    w.DATA_TADEKA.rows.splice(2, 1); w.ADDR_SCHOOL.rows[1][5] = '073522222';
+    w.DATA_TADEKA.rows.splice(3, 1); w.ADDR_SCHOOL.rows[1][5] = '073522222';
     w.DATA_TADEKA.rows[1][11] = JSON.stringify(tadikaDetails(Array(12).fill(2)));
     const r = await pushSheets(server, w);
     assert.deepEqual([r['tadika:evaluations'].changed, r['tadika:finish'].removed, r['opec:orgs'].changed], [1, 1, 1]);
@@ -146,7 +148,7 @@ try {
       await same('ทะเบียนหลังแก้', get, sys.id, 'staff');
       await same('ปักหมุด', type === 'pondok' ? 'savePondokPin' : 'savePin', { id: sys.id, coords: '6.1, 101.9', lat: 6.1, lng: 101.9 }, 'staff');
       await same('ทะเบียนหลังปักหมุด', get, sys.id, 'staff');
-    } else await same('ปักหมุด', 'saveSchoolPin', { id: 'S1', coords: '6.1, 101.9' }, 'staff');
+    } else await same('ปักหมุด', 'saveSchoolPin', { id: '1196100001', coords: '6.1, 101.9' }, 'staff');
   }
   await ok('เพิ่มสถาบันใหม่ตอบเหมือนเดิม', async () => {
     const old = oldApi('nitedpondok2026', sheets), t = old.call('login', { username: 'staff', password: 'staff-pass' }).userData.sessionToken;
@@ -248,14 +250,14 @@ try {
   // ---------- สำรองลงชีตทุกครั้งที่บันทึก ----------
   const same = async () => {   // ทุกแถวในแท็บสำรองต้องตรงกับที่หน้าเว็บเห็น
     assert.equal((await drained()).waiting, 0);
-    for (const [type, sheet, ids] of [['opec', 'AREA_EVALUATIONS', ['S1', 'S2']], ['pondok', 'DATA_PONDOK', ['1196300001', '1196300002']], ['tadika', 'DATA_TADEKA', ['TADEKA-001', 'TADEKA-002']]]) for (const id of ids) {
+    for (const [type, sheet, ids] of [['opec', 'AREA_EVALUATIONS', ['1196100001', 'S2']], ['pondok', 'DATA_PONDOK', ['1196300001', '1196300002']], ['tadika', 'DATA_TADEKA', ['TADEKA-001', 'TADEKA-002']]]) for (const id of ids) {
       const h = (await post(type, { action: SYS[type].history, payload: id, token: token.boss })).data, w = type === 'opec' ? 6 : 15;
       const mine = rowsOf(sheet).filter(r => String(r[1]) === id && r[w + 2] !== 'ลบแล้ว');
       const key = (at, d, pct) => at + JSON.stringify(d) + (type === 'opec' ? '' : pct);
       assert.deepEqual(mine.map(r => key(new Date(r[0].getTime() + 7 * 3600e3).toISOString().slice(0, 19).replace('T', ' '), JSON.parse(r[w === 6 ? 5 : 11]), r[9])).sort(), h.map(x => key(x.timestamp, x.details, x.pct)).sort(), type + ' ' + id);
     }
   };
-  const areaSave = (id, x) => post('opec', { action: 'saveAreaEvaluation', payload: { id: 'S1', name: 'โรงเรียนหนึ่ง', requestId: id, details: area(22, x) }, token: token.staff });
+  const areaSave = (id, x) => post('opec', { action: 'saveAreaEvaluation', payload: { id: '1196100001', name: 'โรงเรียนหนึ่ง', requestId: id, details: area(22, x) }, token: token.staff });
   await ok('แท็บสำรองตรงกับฐานครบทุกระบบ รวมทะเบียนและผู้ใช้', async () => {
     await same();
     assert.equal(rowsOf('ADDR_TADEKA').length, 3); assert.equal(rowsOf('ADDR_PONDOK').length, 3);
@@ -280,9 +282,9 @@ try {
     copy.delay = 300;
     const s = await areaSave('mid', { informant: 'ก่อน' });
     assert.equal(s.success, true);
-    const h = (await post('opec', { action: 'getAreaEvaluations', payload: 'S1', token: token.staff })).data[0];
+    const h = (await post('opec', { action: 'getAreaEvaluations', payload: '1196100001', token: token.staff })).data[0];
     await new Promise(r => setTimeout(r, 100));
-    for (const n of ['กลาง', 'หลัง']) assert.equal((await post('opec', { action: 'updateAreaEvaluation', token: token.staff, payload: { id: 'S1', name: 'โรงเรียนหนึ่ง', details: area(22, { informant: n }), editRow: h.row, editTimestamp: h.timestamp } })).success, true);
+    for (const n of ['กลาง', 'หลัง']) assert.equal((await post('opec', { action: 'updateAreaEvaluation', token: token.staff, payload: { id: '1196100001', name: 'โรงเรียนหนึ่ง', details: area(22, { informant: n }), editRow: h.row, editTimestamp: h.timestamp } })).success, true);
     copy.delay = 0;
     await same();
     assert.equal(JSON.parse(rowsOf('AREA_EVALUATIONS').find(r => r[6] === h.row)[5]).informant, 'หลัง');
