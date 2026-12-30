@@ -1,6 +1,8 @@
 // node tests/api.test.mjs : เทียบคำตอบ Worker กับโค้ด Apps Script เดิม แล้วตรวจสิทธิ์ การเขียนพร้อมกัน และการย้ายข้อมูล
 process.env.TZ = 'Asia/Bangkok';
 import assert from 'node:assert/strict';
+import { createHash, randomBytes } from 'node:crypto';
+import { stretch } from '../src/stretch.js';
 import { oldApi, Sheet } from './old-api.mjs';
 import { pushSheets, receiver, start, SYNC_KEY } from './server.mjs';
 
@@ -52,6 +54,15 @@ const rowsOf = name => (copy.sheets['สำรอง_' + name]?.rows || []).slic
 try {
   const sheets = world(), { post } = server;
   const login = async (u, p, s = 'opec') => (await post(s, { action: 'login', payload: { username: u, password: p } })).userData?.sessionToken;
+
+  await ok('hash รหัสผ่านเท่ากับ node:crypto ทุกความยาว', () => {
+    for (let n = 0; n <= 200; n++) {
+      const secret = randomBytes(n), first = randomBytes(32);
+      let d = first;
+      for (let i = 0; i < 3; i++) d = createHash('sha256').update(d).update(secret).digest();
+      assert(stretch(first, secret, 3).equals(d), 'ยาว ' + n);
+    }
+  });
 
   // ---------- ย้ายข้อมูล ----------
   const first = await pushSheets(server, sheets);

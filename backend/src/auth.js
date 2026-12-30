@@ -1,5 +1,6 @@
 // บัญชีผู้ใช้ สิทธิ์ และ session: คำตอบเหมือน apps-script/auth.js ทุกข้อความ เพื่อให้หน้าเว็บเดิมใช้ต่อได้
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { stretch } from './stretch.js';
 import { fail, newId, nowIso, parse, sha256, text } from './util.js';
 
 export const ROLE_ADMIN = 'ผู้ดูแลระบบ', ROLE_USER = 'ผู้ใช้';
@@ -12,9 +13,7 @@ const seconds = () => Math.floor(Date.now() / 1000);
 // วิธีเดียวกับชีต USERS (s2$รอบ$salt$hash) ผู้ใช้จึงใช้รหัสผ่านเดิมได้ทันที
 function derive(password, salt, iterations) {
   const secret = Buffer.from(password, 'utf8');
-  let digest = createHash('sha256').update(salt + ':' + password).digest();
-  for (let i = 1; i < iterations; i++) digest = createHash('sha256').update(digest).update(secret).digest();
-  return digest;
+  return stretch(createHash('sha256').update(salt + ':' + password).digest(), secret, iterations - 1);
 }
 export function hashPassword(password) {
   const salt = newId();

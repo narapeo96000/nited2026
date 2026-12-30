@@ -2,7 +2,9 @@
 
 แทน Apps Script ของเอกชน ปอเนาะ และตาดีกา โดยหน้าเว็บเดิมเปลี่ยนแค่ `API_URL` เป็น `/opec`, `/pondok`, `/tadika` คำสั่งและคำตอบรูปแบบเดิม
 
-**สถานะ: ยังไม่ deploy** ทดสอบในเครื่องด้วย `npm install && npm test` (ต้องมี repo ระบบเดิมอยู่ข้างกันจึงเทียบคำตอบกับโค้ดเดิมได้)
+**สถานะ: deploy ทดลองแล้ว** ที่ `https://nited-core-api.narapeo96000.workers.dev` (ฐานเปล่า ยังไม่นำเข้าข้อมูล หน้าเว็บยังใช้ Apps Script เดิม)
+
+ ทดสอบในเครื่องด้วย `npm install && npm test` (ต้องมี repo ระบบเดิมอยู่ข้างกันจึงเทียบคำตอบกับโค้ดเดิมได้)
 
 | ไฟล์ | หน้าที่ |
 |---|---|
@@ -26,6 +28,8 @@
 ดูคิวค้างด้วย `showStatus()` ช่อง `backup` (`waiting`, `oldest`, `last_error`)
 
 ## ติดตั้ง
+
+ข้อ 1, 2 และ 5 ทำแล้วเมื่อ 30 ธ.ค. 2569
 
 1. `npx wrangler d1 create nited-core --location apac` แล้วใส่ `database_id` ใน `wrangler.jsonc`
 2. `npx wrangler d1 migrations apply nited-core --remote`
