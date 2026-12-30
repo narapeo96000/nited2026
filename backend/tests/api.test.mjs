@@ -3,6 +3,7 @@ process.env.TZ = 'Asia/Bangkok';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { MAP } from '../src/evaluations.js';
+import { REGISTER_KEYS } from '../src/backup.js';
 import { stretch } from '../src/stretch.js';
 import { oldApi, Sheet } from './old-api.mjs';
 import { pushSheets, receiver, start, SYNC_KEY } from './server.mjs';
@@ -297,6 +298,82 @@ try {
     copy.delay = 0;
     await same();
     assert.equal(JSON.parse(rowsOf('AREA_EVALUATIONS').find(r => r[6] === h.row)[5]).informant, 'หลัง');
+  });
+  // ---------- AI และไฟล์แนบ ----------
+  const act = (type, action, payload, who = 'staff') => post(type, { action, payload, token: token[who] });
+  const REPORT = { report: { kind: 'สรุป', title: 'ก', filters: { centerId: 'TADEKA-001', type: 'ตาดีกา' }, totals: { count: 1 } }, records: [{ id: 'TADEKA-001', type: 'ตาดีกา', level: 'ดี' }] };
+  await ok('ยังไม่ตั้ง Gemini key: แชตตอบแบบออฟไลน์เหมือนเดิม รายงานแจ้งเหตุผล', async () => {
+    for (const [type, sys] of Object.entries(SYS)) {
+      const old = oldApi(sys.folder, world());
+      for (const q of ['สวัสดี', 'ขอทราบเกณฑ์การให้คะแนน', 'วงรอบการนิเทศมีอะไรบ้าง', 'มีสถานศึกษาจำนวนกี่แห่งในระบบ', 'แบบที่ 5 ใช้เมื่อไร', 'เรื่องอื่นที่ไม่เกี่ยวข้องเลย']) assert.equal((await act(type, 'chat', q)).reply, old.ctx.processChatbot(q).reply, type + ' ' + q);
+    }
+    assert.match((await act('pondok', 'generateInspectionReport', { prompt: 'x' })).message, /Gemini API Key/);
+    assert.equal((await act('tadika', 'generateReportAI', REPORT)).success, false);
+  });
+  copy.props.GEMINI_API_KEY = 'test-key';
+  await ok('ข้อความที่ส่งให้ Gemini ตรงกับระบบเดิมทุกตัวอักษร', async () => {
+    const now = {}, base = world();   // ทะเบียนใน D1 ถูกแก้ระหว่างทดสอบ จึงสร้างชีตเทียบจากทะเบียนปัจจุบัน
+    for (const [type, name, first] of [['opec', 'ADDR_SCHOOL', 1], ['pondok', 'ADDR_PONDOK', 2], ['tadika', 'ADDR_TADEKA', 5]]) {
+      now[name] = new Sheet(name, base[name].rows.slice(0, first).concat(server.sql(`SELECT register FROM organizations WHERE type_code='${type}' AND deleted_at IS NULL ORDER BY id`).map(r => { const g = JSON.parse(r.register); return REGISTER_KEYS[type].map(k => g[k] ?? ''); })));
+    }
+    for (const [type, sys] of Object.entries(SYS)) {
+      const sent = [], old = oldApi(sys.folder, { ...base, ...now }, { geminiKey: 'k' }, { UrlFetchApp: { fetch: (url, o) => { sent.push(JSON.parse(o.payload)); return { getResponseCode: () => 200, getContentText: () => '{"candidates":[{"content":{"parts":[{"text":"คำตอบ"}]}}]}' }; } } });
+      const run = async (action, payload, oldRun, tokens) => {
+        const a = await act(type, action, payload), b = JSON.parse(JSON.stringify(oldRun())), x = copy.asked.at(-1), y = sent.at(-1);
+        assert.deepEqual(a, b);
+        assert.equal(x.body.contents[0].parts[0].text, y.contents[0].parts[0].text, action);
+        assert.deepEqual(x.body.generationConfig, { ...y.generationConfig, ...tokens });
+        assert(!x.url.includes('test-key')); assert.equal(x.headers['x-goog-api-key'], 'test-key');
+      };
+      await run('chat', 'มีกี่แห่ง และ "อยู่ที่ไหน"', () => old.ctx.processChatbot('มีกี่แห่ง และ "อยู่ที่ไหน"'));
+      if (type === 'pondok') await run('generateInspectionReport', { prompt: 'สรุป' }, () => old.ctx.generateInspectionReportAI({ prompt: 'สรุป' }));
+      if (type === 'tadika') { old.ctx.getReportSession = () => ({}); await run('generateReportAI', REPORT, () => old.ctx.generateReportAI(REPORT), { maxOutputTokens: 2048 }); }
+    }
+  });
+  await ok('Gemini ขัดข้อง: ลองครบทุกรุ่น ไม่เปิดเผยรายละเอียด และไม่กระทบคิวสำรอง', async () => {
+    const good = copy.gemini; let n = copy.asked.length;
+    copy.gemini = q => (q.url.includes('3.1-flash-lite') ? good() : { error: { code: 429, message: 'quota ลับ' } });
+    assert.equal((await act('tadika', 'chat', 'ถาม')).reply, 'คำตอบ'); assert.equal(copy.asked.length - n, 3);
+    copy.gemini = () => ({ error: { code: 429, message: 'quota ลับ' } });
+    const replies = [await act('opec', 'chat', 'เกณฑ์'), await act('pondok', 'chat', 'ถาม'), await act('pondok', 'generateInspectionReport', { prompt: 'x' }), await act('tadika', 'generateReportAI', REPORT)];
+    assert(replies.every(r => r.reply || r.success === false)); assert(!JSON.stringify(replies).includes('ลับ'));
+    copy.gemini = good; copy.down = true;
+    assert.match((await act('pondok', 'chat', 'ถาม')).reply, /ขออภัย/); assert.equal((await act('opec', 'getUploads', { schoolId: 'S2' })).code, 'DRIVE_UPLOAD_ERROR');
+    copy.down = false;
+  });
+  await ok('AI และไฟล์ต้องเข้าสู่ระบบ และตรวจข้อมูลรายงาน', async () => {
+    for (const [type, action] of [['opec', 'chat'], ['pondok', 'chat'], ['tadika', 'chat'], ['pondok', 'generateInspectionReport'], ['tadika', 'generateReportAI'], ['opec', 'getUploads'], ['opec', 'getUploadFile'], ['opec', 'uploadFile'], ['opec', 'deleteUpload']]) assert.equal((await post(type, { action, payload: 'x' })).code, 'AUTH_REQUIRED', action);
+    const n = copy.asked.length;
+    assert.equal((await act('tadika', 'generateReportAI', { ...REPORT, records: [{ id: 'TADEKA-002', type: 'ตาดีกา' }] })).success, false);
+    assert.equal((await act('pondok', 'generateInspectionReport', { prompt: 'ก'.repeat(30001) })).success, false);
+    assert.match((await act('opec', 'chat', 'ก'.repeat(8001))).reply, /ยาวเกินไป/);
+    assert.equal(copy.asked.length, n);
+  });
+  const file = (bytes, x = {}) => ({ schoolId: 'S2', filename: 'ภาพ "1".jpg', mime: 'image/jpeg', data64: bytes.toString('base64'), ...x });
+  await ok('ไฟล์แนบ: อัปโหลด ดู เปิด ลบ ทั้งไฟล์เล็กและ 8 MB', async () => {
+    for (const size of [1234, 8 * 1024 * 1024]) {
+      const bytes = randomBytes(size), up = await act('opec', 'uploadFile', file(bytes));
+      assert.equal(up.success, true, JSON.stringify(up));
+      assert.equal(up.file.name, 'ภาพ "1".jpg');
+      const row = (await act('opec', 'getUploads', { schoolId: 'S2' }, 'other')).data.find(f => f.id === up.file.id);
+      assert.equal(row.sizeKb, Math.round(size / 1024)); assert.match(row.date, /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);
+      const got = (await act('opec', 'getUploadFile', { schoolId: 'S2', id: row.id }, 'other')).data;
+      assert(Buffer.from(got.data64, 'base64').equals(bytes)); assert.equal(got.mime, 'image/jpeg');
+      assert.equal((await act('opec', 'getUploadFile', { schoolId: '1196100001', id: row.id })).success, false, 'ข้ามโรงเรียน');
+      assert.match((await act('opec', 'deleteUpload', { schoolId: 'S2', id: row.id, username: 'staff' }, 'other')).message, /เฉพาะผู้อัปโหลด/);
+      assert.equal((await act('opec', 'deleteUpload', { schoolId: 'S2', id: row.id }, size > 1e6 ? 'boss' : 'staff')).success, true);
+    }
+    assert.deepEqual((await act('opec', 'getUploads', { schoolId: 'S2' })).data, []);
+    assert.deepEqual([...copy.drive.dirs.keys()], ['S2']);
+  });
+  await ok('ไฟล์แนบ: ปฏิเสธชนิด ขนาด รหัส และข้อมูลแทรก', async () => {
+    const small = randomBytes(50), big = randomBytes(1_200_000).toString('base64');
+    for (const x of [{ filename: 'a.exe' }, { mime: 'text/html' }, { schoolId: 'ไม่มี' }, { schoolId: '' }, { data64: '' }, { data64: 'ไม่ใช่' }]) assert.equal((await act('opec', 'uploadFile', file(small, x))).success, false, JSON.stringify(x));
+    assert.equal((await act('opec', 'uploadFile', file(randomBytes(8 * 1024 * 1024 + 1)))).success, false);
+    for (const bad of ['","folder":"1196100001","x":"', '\\']) assert.equal((await act('opec', 'uploadFile', file(small, { data64: big + bad + big }))).code, 'TOO_LARGE');
+    assert.equal((await post('opec', { action: 'uploadFile', payload: file(small, { data64: big }) })).code, 'AUTH_REQUIRED');
+    assert.equal((await act('opec', 'chat', 'ก'.repeat(500_000))).code, 'TOO_LARGE');
+    assert.deepEqual((await act('opec', 'getUploads', { schoolId: 'S2' })).data, []);
   });
   await ok('ข้อมูลเก่ามาช้าไม่ทับของใหม่ และกุญแจผิดถูกปฏิเสธ', () => {
     const r = rowsOf('AREA_EVALUATIONS')[0], call = (key, seq) => JSON.parse(copy.script.doPost({ postData: { contents: JSON.stringify({ key, items: [{ seq, id: r[6], sheet: 'AREA_EVALUATIONS', row: ['2026-01-01 00:00:00', 'X', '', '', '', '{}'] }] }) } }).content);
