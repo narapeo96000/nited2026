@@ -2,7 +2,7 @@
 
 แทน Apps Script ของเอกชน ปอเนาะ และตาดีกา โดยหน้าเว็บเดิมเปลี่ยนแค่ `API_URL` เป็น `/opec`, `/pondok`, `/tadika` คำสั่งและคำตอบรูปแบบเดิม
 
-**สถานะ: deploy ทดลองแล้ว** ที่ `https://nited-core-api.narapeo96000.workers.dev` (นำเข้าข้อมูลแล้ว หน้าเว็บยังใช้ Apps Script เดิม) ส่วน AI และไฟล์แนบอยู่ใน branch ยังไม่ deploy
+**สถานะ: deploy ทดลองแล้ว** ที่ `https://nited-core-api.narapeo96000.workers.dev` (นำเข้าข้อมูลแล้ว หน้าเว็บยังใช้ Apps Script เดิม) ส่วน AI และไฟล์แนบ deploy แล้ว รอ Apps Script เวอร์ชันใหม่
 
  ทดสอบในเครื่องด้วย `npm install && npm test` (ต้องมี repo ระบบเดิมอยู่ข้างกันจึงเทียบคำตอบกับโค้ดเดิมได้)
 
